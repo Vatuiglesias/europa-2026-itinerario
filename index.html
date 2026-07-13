@@ -39,6 +39,10 @@ main{max-width:720px;margin:0 auto;padding:16px;}
 .route span.now{background:var(--accent);color:#fff;}
 .daycard{border-left:4px solid var(--accent2);padding:10px 14px;margin-bottom:10px;background:var(--card);border-radius:0 12px 12px 0;border:1px solid var(--line);border-left:4px solid var(--accent2);}
 .daycard.travel{border-left-color:var(--accent);}
+.daycard.today{box-shadow:0 0 0 2px var(--accent);}
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.filter-bar button{background:var(--chip);border:1px solid var(--line);color:var(--ink);padding:8px 14px;border-radius:99px;font-size:.8rem;font-weight:600;cursor:pointer;}
+.filter-bar button.active{background:var(--accent);color:#fff;border-color:var(--accent);}
 .daycard .date{font-weight:700;font-size:.9rem;}
 .daycard .desc{font-size:.88rem;margin-top:4px;}
 .daycard .meta{font-size:.78rem;color:var(--sub);margin-top:4px;}
@@ -97,6 +101,8 @@ footer{text-align:center;font-size:.72rem;color:var(--sub);padding:20px;}
     <div class="lbl" id="countdownLbl">días para el viaje</div>
   </div>
 
+  <div id="todayWrap"></div>
+
   <div class="card">
     <h2>Ruta del viaje</h2>
     <div class="route" id="routeChips"></div>
@@ -139,7 +145,15 @@ footer{text-align:center;font-size:.72rem;color:var(--sub);padding:20px;}
 
 <!-- RESERVAS -->
 <section class="view" id="view-reservas">
-  <div class="card">
+  <div class="filter-bar" id="resFilterBar">
+    <button data-cat="todos" class="active">Todos</button>
+    <button data-cat="vuelos">✈ Vuelos</button>
+    <button data-cat="trenes">🚆 Trenes</button>
+    <button data-cat="ferry">🚢 Ferry</button>
+    <button data-cat="alojamiento">🏨 Airbnb / Hotel</button>
+  </div>
+
+  <div class="card" data-cat="vuelos">
     <h2>✈ Vuelos internacionales (ida)</h2>
     <div class="res-item">
       <div class="title">BUE (Aeroparque) → BOG</div>
@@ -155,7 +169,7 @@ footer{text-align:center;font-size:.72rem;color:var(--sub);padding:20px;}
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" data-cat="vuelos">
     <h2>✈ Vuelos internos</h2>
     <div class="res-item">
       <div class="title">Cracovia → Budapest</div>
@@ -171,7 +185,7 @@ footer{text-align:center;font-size:.72rem;color:var(--sub);padding:20px;}
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" data-cat="vuelos">
     <h2>✈ Vuelos de regreso</h2>
     <div class="res-item">
       <div class="title">MAD → BOG</div>
@@ -183,7 +197,7 @@ footer{text-align:center;font-size:.72rem;color:var(--sub);padding:20px;}
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" data-cat="trenes">
     <h2>🚆 Trenes</h2>
     <div class="res-item"><div class="title">París Gare du Nord → Bruselas Midi</div><div class="muted">Eurostar 9481 · sáb 25 jul · 19:25 → 20:47 · PNR <span class="code">67KDJ3</span></div></div>
     <div class="res-item"><div class="title">Bruselas Midi → Ámsterdam Centraal</div><div class="muted">Eurocity Direct 9543 · mar 28 jul · 11:49 → 14:09 · Ref <span class="code">TMCWJQB</span></div></div>
@@ -194,12 +208,12 @@ footer{text-align:center;font-size:.72rem;color:var(--sub);padding:20px;}
     <div class="res-item"><div class="title">Barcelona Sants → Madrid Atocha</div><div class="muted">iryo 06320 · sáb 15 ago · 12:14 → 15:16 · Localizador <span class="code">7FPTP1</span></div></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-cat="ferry">
     <h2>🚢 Ferry</h2>
     <div class="res-item"><div class="title">Dubrovnik → Split</div><div class="muted">TP Line (vía Korčula, Hvar, Milna) · jue 13 ago · 08:00 → 13:25</div></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-cat="alojamiento">
     <h2>🏨 Alojamiento</h2>
     <div class="res-item"><div class="title">París</div><div class="muted">Airbnb — 44 Rue Laffitte, 75009 · 22–25 jul (3 noches) · check-in 15h / check-out 11h</div></div>
     <div class="res-item"><div class="title">Bruselas</div><div class="muted">Airbnb — Rue d'Argent 16, 1000 · 25–28 jul (3 noches)</div></div>
@@ -325,31 +339,40 @@ const cities = [
 ];
 
 const days = [
-  {date:"Mar 21 jul", type:"travel", title:"✈ Buenos Aires → Bogotá → Madrid", meta:"AV154 07:00–11:30 · AV26 15:10 (llega 22 jul 07:40)"},
-  {date:"Mié 22 jul", type:"travel", title:"✈ Madrid → París", meta:"IB0585 09:45–11:55 · Llegada a Airbnb 44 Rue Laffitte, check-in 15h"},
-  {date:"Jue 23 – Vie 24 jul", type:"stay", title:"🏠 París", meta:"Airbnb 44 Rue Laffitte, 75009"},
-  {date:"Sáb 25 jul", type:"travel", title:"🚆 París → Bruselas", meta:"Eurostar 9481, 19:25–20:47 · Check-in Rue d'Argent 16, 16h"},
-  {date:"Dom 26 – Lun 27 jul", type:"stay", title:"🏠 Bruselas", meta:"Airbnb Rue d'Argent 16 · posible excursión a Gante/Brujas"},
-  {date:"Mar 28 jul", type:"travel", title:"🚆 Bruselas → Ámsterdam", meta:"Eurocity Direct 9543, 11:49–14:09 · Check-in Amaliastraat 20, 15h"},
-  {date:"Mié 29 – Jue 30 jul", type:"stay", title:"🏠 Ámsterdam", meta:"Airbnb Amaliastraat 20"},
-  {date:"Vie 31 jul", type:"travel", title:"🚆 Ámsterdam → Berlín", meta:"~06:00–12:01 · Check-in Hotel AMANO, Auguststr. 43, 15h"},
-  {date:"Sáb 1 – Dom 2 ago", type:"stay", title:"🏠 Berlín", meta:"Hotel AMANO"},
-  {date:"Lun 3 ago", type:"travel", title:"🚆 Berlín → Praga", meta:"RegioJet 385, 17:28–21:25 · Check-in Ve Smečkách 28"},
-  {date:"Mar 4 ago", type:"stay", title:"🏠 Praga", meta:"Airbnb Ve Smečkách 28"},
-  {date:"Mié 5 ago", type:"travel", title:"🚆 Praga → Viena", meta:"RegioJet 251, 10:36–14:49 · Check-in Gottfried-Keller-Gasse 3"},
-  {date:"Jue 6 ago", type:"stay", title:"🏠 Viena", meta:"Airbnb Gottfried-Keller-Gasse 3"},
-  {date:"Vie 7 ago", type:"travel", title:"🚆 Viena → Cracovia", meta:"EC 206, 08:10–13:31 · Check-in Świętego Jana 13"},
-  {date:"Sáb 8 ago", type:"stay", title:"🏠 Cracovia", meta:"Airbnb Świętego Jana 13"},
-  {date:"Dom 9 ago", type:"travel", title:"✈ Cracovia → Budapest", meta:"Ryanair FR9751, 14:35–15:45 · Check-in Akácfa utca 50"},
-  {date:"Lun 10 ago", type:"stay", title:"🏠 Budapest", meta:"Airbnb Akácfa utca 50"},
-  {date:"Mar 11 ago", type:"travel", title:"✈ Budapest → Dubrovnik", meta:"Ryanair FR2488, 07:00–08:15 · Check-in Ulica kneza Hrvaša 13"},
-  {date:"Mié 12 ago", type:"stay", title:"🏠 Dubrovnik", meta:"Airbnb Ulica kneza Hrvaša 13"},
-  {date:"Jue 13 ago", type:"travel", title:"🚢 Dubrovnik → Split (ferry)", meta:"TP Line, 08:00–13:25 · Check-in Kamenita ulica 1"},
-  {date:"Vie 14 ago", type:"stay", title:"🏠 Split", meta:"Airbnb Kamenita ulica 1 · posible excursión a Hvar"},
-  {date:"Sáb 15 ago", type:"travel", title:"✈🚆 Split → Barcelona → Madrid", meta:"Vueling VY2479 08:30–10:45 · iryo 06320 12:14–15:16 · Check-in Calle de Ayala 34"},
-  {date:"Dom 16 ago", type:"stay", title:"🏠 Madrid", meta:"Airbnb Calle de Ayala 34"},
-  {date:"Lun 17 – Mar 18 ago", type:"travel", title:"✈ Madrid → Bogotá → Buenos Aires", meta:"AV183 13:10–16:35 · AV155 21:15 (llega 18 ago 05:40)"},
+  {date:"Mar 21 jul", iso:["2026-07-21"], type:"travel", title:"✈ Buenos Aires → Bogotá → Madrid", meta:"AV154 07:00–11:30 · AV26 15:10 (llega 22 jul 07:40)"},
+  {date:"Mié 22 jul", iso:["2026-07-22"], type:"travel", title:"✈ Madrid → París", meta:"IB0585 09:45–11:55 · Llegada a Airbnb 44 Rue Laffitte, check-in 15h"},
+  {date:"Jue 23 – Vie 24 jul", iso:["2026-07-23","2026-07-24"], type:"stay", title:"🏠 París", meta:"Airbnb 44 Rue Laffitte, 75009"},
+  {date:"Sáb 25 jul", iso:["2026-07-25"], type:"travel", title:"🚆 París → Bruselas", meta:"Eurostar 9481, 19:25–20:47 · Check-in Rue d'Argent 16, 16h"},
+  {date:"Dom 26 – Lun 27 jul", iso:["2026-07-26","2026-07-27"], type:"stay", title:"🏠 Bruselas", meta:"Airbnb Rue d'Argent 16 · posible excursión a Gante/Brujas"},
+  {date:"Mar 28 jul", iso:["2026-07-28"], type:"travel", title:"🚆 Bruselas → Ámsterdam", meta:"Eurocity Direct 9543, 11:49–14:09 · Check-in Amaliastraat 20, 15h"},
+  {date:"Mié 29 – Jue 30 jul", iso:["2026-07-29","2026-07-30"], type:"stay", title:"🏠 Ámsterdam", meta:"Airbnb Amaliastraat 20"},
+  {date:"Vie 31 jul", iso:["2026-07-31"], type:"travel", title:"🚆 Ámsterdam → Berlín", meta:"~06:00–12:01 · Check-in Hotel AMANO, Auguststr. 43, 15h"},
+  {date:"Sáb 1 – Dom 2 ago", iso:["2026-08-01","2026-08-02"], type:"stay", title:"🏠 Berlín", meta:"Hotel AMANO"},
+  {date:"Lun 3 ago", iso:["2026-08-03"], type:"travel", title:"🚆 Berlín → Praga", meta:"RegioJet 385, 17:28–21:25 · Check-in Ve Smečkách 28"},
+  {date:"Mar 4 ago", iso:["2026-08-04"], type:"stay", title:"🏠 Praga", meta:"Airbnb Ve Smečkách 28"},
+  {date:"Mié 5 ago", iso:["2026-08-05"], type:"travel", title:"🚆 Praga → Viena", meta:"RegioJet 251, 10:36–14:49 · Check-in Gottfried-Keller-Gasse 3"},
+  {date:"Jue 6 ago", iso:["2026-08-06"], type:"stay", title:"🏠 Viena", meta:"Airbnb Gottfried-Keller-Gasse 3"},
+  {date:"Vie 7 ago", iso:["2026-08-07"], type:"travel", title:"🚆 Viena → Cracovia", meta:"EC 206, 08:10–13:31 · Check-in Świętego Jana 13"},
+  {date:"Sáb 8 ago", iso:["2026-08-08"], type:"stay", title:"🏠 Cracovia", meta:"Airbnb Świętego Jana 13"},
+  {date:"Dom 9 ago", iso:["2026-08-09"], type:"travel", title:"✈ Cracovia → Budapest", meta:"Ryanair FR9751, 14:35–15:45 · Check-in Akácfa utca 50"},
+  {date:"Lun 10 ago", iso:["2026-08-10"], type:"stay", title:"🏠 Budapest", meta:"Airbnb Akácfa utca 50"},
+  {date:"Mar 11 ago", iso:["2026-08-11"], type:"travel", title:"✈ Budapest → Dubrovnik", meta:"Ryanair FR2488, 07:00–08:15 · Check-in Ulica kneza Hrvaša 13"},
+  {date:"Mié 12 ago", iso:["2026-08-12"], type:"stay", title:"🏠 Dubrovnik", meta:"Airbnb Ulica kneza Hrvaša 13"},
+  {date:"Jue 13 ago", iso:["2026-08-13"], type:"travel", title:"🚢 Dubrovnik → Split (ferry)", meta:"TP Line, 08:00–13:25 · Check-in Kamenita ulica 1"},
+  {date:"Vie 14 ago", iso:["2026-08-14"], type:"stay", title:"🏠 Split", meta:"Airbnb Kamenita ulica 1 · posible excursión a Hvar"},
+  {date:"Sáb 15 ago", iso:["2026-08-15"], type:"travel", title:"✈🚆 Split → Barcelona → Madrid", meta:"Vueling VY2479 08:30–10:45 · iryo 06320 12:14–15:16 · Check-in Calle de Ayala 34"},
+  {date:"Dom 16 ago", iso:["2026-08-16"], type:"stay", title:"🏠 Madrid", meta:"Airbnb Calle de Ayala 34"},
+  {date:"Lun 17 – Mar 18 ago", iso:["2026-08-17","2026-08-18"], type:"travel", title:"✈ Madrid → Bogotá → Buenos Aires", meta:"AV183 13:10–16:35 · AV155 21:15 (llega 18 ago 05:40)"},
 ];
+
+function todayISO(offsetDays=0){
+  const d = new Date();
+  d.setDate(d.getDate()+offsetDays);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function findDay(iso){
+  return days.find(d=>d.iso.includes(iso));
+}
 
 const cityGuide = [
 {
@@ -508,6 +531,38 @@ function renderCountdown(){
 }
 renderCountdown();
 
+// TODAY / TOMORROW CARD
+function renderToday(){
+  const wrap = document.getElementById('todayWrap');
+  wrap.innerHTML = '';
+  const now = new Date();
+  if(now < TRIP_START || now > TRIP_END){ return; }
+  const todayEntry = findDay(todayISO(0));
+  const tomorrowEntry = findDay(todayISO(1));
+  function block(label, entry, big){
+    if(!entry) return '';
+    const kindPill = entry.type==='travel'
+      ? '<span class="pill accent">Día de traslado</span>'
+      : '<span class="pill accent2">Día de estadía</span>';
+    return `<div class="${big?'':'muted'}" style="margin-top:${big?'0':'12px'};">
+      <div style="font-size:.72rem;text-transform:uppercase;letter-spacing:.6px;color:var(--sub);font-weight:700;margin-bottom:4px;">${label}</div>
+      ${kindPill}
+      <div style="font-weight:700;font-size:${big?'1.05rem':'.92rem'};margin-top:6px;">${entry.title}</div>
+      <div class="muted" style="margin-top:4px;">${entry.meta}</div>
+    </div>`;
+  }
+  if(todayEntry || tomorrowEntry){
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.borderColor = 'var(--accent)';
+    card.style.borderWidth = '2px';
+    card.innerHTML = (todayEntry ? block('Hoy', todayEntry, true) : '<div class="muted">Hoy no hay traslados ni check-in/check-out programados.</div>')
+      + (tomorrowEntry ? `<div style="border-top:1px solid var(--line);margin-top:12px;">${block('Mañana', tomorrowEntry, false)}</div>` : '');
+    wrap.appendChild(card);
+  }
+}
+renderToday();
+
 // ROUTE CHIPS
 const routeWrap = document.getElementById('routeChips');
 cities.forEach(c=>{
@@ -518,11 +573,33 @@ cities.forEach(c=>{
 
 // DAY LIST
 const dayList = document.getElementById('dayList');
+const todayStr = todayISO(0);
 days.forEach(d=>{
   const div = document.createElement('div');
-  div.className = 'daycard'+(d.type==='travel'?' travel':'');
-  div.innerHTML = `<div class="date">${d.date}</div><div class="desc">${d.title}</div><div class="meta">${d.meta}</div>`;
+  const isToday = d.iso.includes(todayStr);
+  div.className = 'daycard'+(d.type==='travel'?' travel':'')+(isToday?' today':'');
+  div.innerHTML = `<div class="date">${d.date}${isToday?' <span class="pill accent" style="margin-left:6px;">HOY</span>':''}</div><div class="desc">${d.title}</div><div class="meta">${d.meta}</div>`;
+  if(isToday){ div.id = 'todayDayCard'; }
   dayList.appendChild(div);
+});
+// auto-scroll itinerary tab to today when opened
+document.querySelector('nav button[data-view="itinerario"]').addEventListener('click',()=>{
+  const el = document.getElementById('todayDayCard');
+  if(el) setTimeout(()=>el.scrollIntoView({behavior:'smooth', block:'center'}), 50);
+});
+
+// RESERVAS FILTER
+const resFilterBar = document.getElementById('resFilterBar');
+const resCards = document.querySelectorAll('#view-reservas .card[data-cat]');
+resFilterBar.querySelectorAll('button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    resFilterBar.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const cat = btn.dataset.cat;
+    resCards.forEach(c=>{
+      c.style.display = (cat==='todos' || c.dataset.cat===cat) ? '' : 'none';
+    });
+  });
 });
 
 // CITY GUIDE
