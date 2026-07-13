@@ -45,14 +45,14 @@ main{max-width:720px;margin:0 auto;padding:16px;}
 .daycard.excursion .date{color:#8a6a24;}
 .daycard.today{box-shadow:0 0 0 2px var(--accent);}
 .trbadge{display:inline-block;font-size:.62rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle;}
-.travel-timeline{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
-.tt-box{border:2px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.88rem;font-weight:700;background:#fff;}
+.travel-timeline{display:flex;flex-direction:column;gap:6px;margin-bottom:8px;}
+.tt-box{font-size:.88rem;font-weight:700;padding:2px 0;}
 .tt-box .tt-date{color:var(--sub);font-weight:700;margin-right:6px;font-size:.8rem;}
 .tt-box .tt-city{font-size:.95rem;}
-.tt-box.tt-mid{border-color:var(--travelred);background:#fdf1ef;color:var(--travelred);}
+.tt-box.tt-mid{color:var(--travelred);}
 .tt-mid-top{display:flex;align-items:center;gap:6px;}
 .tt-box.tt-mid .tt-date{color:var(--travelred);}
-.tt-subline{font-size:.74rem;font-weight:700;color:var(--travelred);opacity:.9;margin-top:4px;}
+.tt-subline{font-size:.74rem;font-weight:700;color:var(--travelred);opacity:.9;margin-top:2px;}
 .trbadge.travel{background:var(--travelred);color:#fff;}
 .trbadge.excursion{background:var(--gold);color:#fff;}
 .trbadge.stay{background:var(--accent2);color:#fff;}
@@ -654,12 +654,12 @@ days.forEach(d=>{
     const toColor = d.toCity ? cityColor(d.toCity,45) : null;
     const modeIcon = d.mode==='Vuelo' ? '✈' : d.mode==='Ferry' ? '⛴' : d.mode && d.mode.includes('Vuelo') ? '✈' : '🚆';
     const boxes = [];
-    if(d.fromCity) boxes.push(`<div class="tt-box" style="border-color:${fromColor};background:${cityBg(d.fromCity)}"><span class="tt-date">${shortDate}</span><span class="tt-city" style="color:${fromColor}">${d.fromCity}</span></div>`);
+    if(d.fromCity) boxes.push(`<div class="tt-box"><span class="tt-date">${shortDate}</span><span class="tt-city" style="color:${fromColor}">${d.fromCity}</span></div>`);
     boxes.push(`<div class="tt-box tt-mid">
       <div class="tt-mid-top"><span class="tt-date">${d.depTime||''}</span><span>TRASLADO</span></div>
       ${d.mode||d.via ? `<div class="tt-subline">${modeIcon} ${d.mode||''}${d.via?' · '+d.via:''}</div>` : ''}
     </div>`);
-    if(d.toCity) boxes.push(`<div class="tt-box" style="border-color:${toColor};background:${cityBg(d.toCity)}"><span class="tt-date">${shortDate}</span><span class="tt-city" style="color:${toColor}">${d.toCity}</span></div>`);
+    if(d.toCity) boxes.push(`<div class="tt-box"><span class="tt-date">${shortDate}</span><span class="tt-city" style="color:${toColor}">${d.toCity}</span></div>`);
     routeBar = `<div class="travel-timeline">${boxes.join('')}</div>`;
   }
 
