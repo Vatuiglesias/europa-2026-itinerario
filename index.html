@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Europa 2026 — Itinerario</title>
+<style>
+:root{
+  --bg:#faf7f3; --card:#ffffff; --ink:#241f1c; --sub:#6b6259;
+  --accent:#c9744a; --accent2:#8a9a7e; --line:#ece5db; --chip:#f3ede4;
+  --gold:#b8925a; --danger:#b6543f; --radius:16px;
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:70px;}
+header{position:sticky;top:0;z-index:50;background:linear-gradient(135deg,#2b241f,#4a3b2f);color:#fff;padding:18px 16px 14px;}
+header h1{margin:0;font-size:1.35rem;letter-spacing:.3px;}
+header p{margin:4px 0 0;font-size:.82rem;opacity:.85;}
+nav{display:flex;overflow-x:auto;gap:6px;padding:10px 10px 0;background:#221c18;-webkit-overflow-scrolling:touch;}
+nav::-webkit-scrollbar{display:none;}
+nav button{flex:0 0 auto;background:transparent;border:none;color:#cfc4b6;padding:10px 12px;font-size:.82rem;font-weight:600;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;}
+nav button.active{color:#fff;border-bottom:3px solid var(--accent);}
+main{max-width:720px;margin:0 auto;padding:16px;}
+.view{display:none;}
+.view.active{display:block;animation:fade .25s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.03);}
+.card h2{margin:0 0 8px;font-size:1.05rem;}
+.card h3{margin:14px 0 6px;font-size:.95rem;color:var(--accent);}
+.muted{color:var(--sub);font-size:.85rem;}
+.pill{display:inline-block;background:var(--chip);color:var(--ink);border-radius:99px;padding:3px 10px;font-size:.72rem;font-weight:600;margin-right:6px;margin-bottom:4px;}
+.pill.accent{background:var(--accent);color:#fff;}
+.pill.accent2{background:var(--accent2);color:#fff;}
+.pill.warn{background:#f3d9c6;color:#7a3f1b;}
+.countdown{text-align:center;padding:18px 10px;}
+.countdown .num{font-size:2.6rem;font-weight:800;color:var(--accent);line-height:1;}
+.countdown .lbl{font-size:.85rem;color:var(--sub);margin-top:4px;}
+.route{display:flex;flex-wrap:wrap;gap:6px;font-size:.8rem;margin-top:10px;}
+.route span{background:var(--chip);padding:4px 9px;border-radius:8px;}
+.route span.now{background:var(--accent);color:#fff;}
+.daycard{border-left:4px solid var(--accent2);padding:10px 14px;margin-bottom:10px;background:var(--card);border-radius:0 12px 12px 0;border:1px solid var(--line);border-left:4px solid var(--accent2);}
+.daycard.travel{border-left-color:var(--accent);}
+.daycard .date{font-weight:700;font-size:.9rem;}
+.daycard .desc{font-size:.88rem;margin-top:4px;}
+.daycard .meta{font-size:.78rem;color:var(--sub);margin-top:4px;}
+.city-accordion{border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px;overflow:hidden;background:var(--card);}
+.city-head{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;background:#fff;}
+.city-head h3{margin:0;font-size:1rem;}
+.city-head .arrow{transition:transform .2s;color:var(--sub);}
+.city-accordion.open .arrow{transform:rotate(180deg);}
+.city-body{max-height:0;overflow:hidden;transition:max-height .3s ease;padding:0 16px;}
+.city-accordion.open .city-body{max-height:3000px;padding:0 16px 16px;}
+.city-body h4{font-size:.82rem;text-transform:uppercase;letter-spacing:.5px;color:var(--accent);margin:14px 0 6px;}
+.city-body ul{margin:0;padding-left:18px;font-size:.88rem;line-height:1.55;}
+.city-body li{margin-bottom:4px;}
+.tag-viral{color:var(--gold);font-weight:700;}
+.checklist-cat{margin-bottom:16px;}
+.checklist-cat h3{font-size:.9rem;color:var(--accent);margin-bottom:8px;}
+label.check{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.88rem;cursor:pointer;}
+label.check input{margin-top:2px;width:18px;height:18px;accent-color:var(--accent);flex-shrink:0;}
+label.check span.done{text-decoration:line-through;color:var(--sub);}
+.progress-wrap{background:var(--chip);border-radius:99px;height:8px;overflow:hidden;margin:8px 0 2px;}
+.progress-bar{background:var(--accent);height:100%;width:0%;transition:width .3s;}
+table.info{width:100%;border-collapse:collapse;font-size:.85rem;}
+table.info td, table.info th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;}
+table.info th{color:var(--sub);font-weight:600;font-size:.78rem;}
+.res-item{border-bottom:1px solid var(--line);padding:10px 0;font-size:.87rem;}
+.res-item:last-child{border-bottom:none;}
+.res-item .title{font-weight:700;}
+.res-item .code{font-family:monospace;background:var(--chip);padding:1px 6px;border-radius:6px;font-size:.78rem;}
+.search-box{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font-size:.88rem;margin-bottom:12px;background:#fff;}
+.flag-note{background:#fdf1e7;border:1px solid #eccba3;border-radius:12px;padding:10px 12px;font-size:.8rem;color:#7a4a1b;margin-top:10px;}
+footer{text-align:center;font-size:.72rem;color:var(--sub);padding:20px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>✈ Europa 2026</h1>
+  <p>21 jul — 18 ago 2026 · Valentina, Joaquina, Diego y Maria Victoria</p>
+</header>
+
+<nav id="tabs">
+  <button data-view="resumen" class="active">Resumen</button>
+  <button data-view="itinerario">Itinerario</button>
+  <button data-view="reservas">Reservas</button>
+  <button data-view="ciudades">Ciudades</button>
+  <button data-view="checklist">Checklist</button>
+  <button data-view="util">Datos útiles</button>
+</nav>
+
+<main>
+
+<!-- RESUMEN -->
+<section class="view active" id="view-resumen">
+  <div class="card countdown">
+    <div class="num" id="countdownNum">--</div>
+    <div class="lbl" id="countdownLbl">días para el viaje</div>
+  </div>
+
+  <div class="card">
+    <h2>Ruta del viaje</h2>
+    <div class="route" id="routeChips"></div>
+  </div>
+
+  <div class="card">
+    <h2>De un vistazo</h2>
+    <table class="info">
+      <tr><td>Duración total</td><td><strong>28 días</strong></td></tr>
+      <tr><td>Ciudades</td><td><strong>12</strong></td></tr>
+      <tr><td>Países</td><td><strong>10</strong></td></tr>
+      <tr><td>Vuelos internos</td><td><strong>2</strong> (Cracovia–Budapest, Budapest–Dubrovnik, Split–Barcelona)</td></tr>
+      <tr><td>Trenes</td><td><strong>7</strong> tramos</td></tr>
+      <tr><td>Ferry</td><td><strong>1</strong> (Dubrovnik–Split)</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Viajeros</h2>
+    <span class="pill accent">Valentina Iglesias Bagu</span>
+    <span class="pill">Joaquina Iglesias Bagu</span>
+    <span class="pill">Diego Nestor Iglesias</span>
+    <span class="pill">Maria Victoria Bagu</span>
+  </div>
+
+  <div class="flag-note">
+    ⚠ A revisar: el vuelo Split → Barcelona (Vueling VY2479, 15 ago) que encontramos solo tiene boleto confirmado para <strong>Diego y Valentina</strong>. Confirmá que Joaquina y Maria Victoria tengan su propio vuelo ese día antes de viajar.
+  </div>
+</section>
+
+<!-- ITINERARIO -->
+<section class="view" id="view-itinerario">
+  <div class="card" style="padding:12px 16px;">
+    <span class="pill">🏠 Alojamiento</span>
+    <span class="pill accent">✈ Vuelo</span>
+    <span class="pill accent2">🚆 Tren / 🚢 Ferry</span>
+  </div>
+  <div id="dayList"></div>
+</section>
+
+<!-- RESERVAS -->
+<section class="view" id="view-reservas">
+  <div class="card">
+    <h2>✈ Vuelos internacionales (ida)</h2>
+    <div class="res-item">
+      <div class="title">BUE (Aeroparque) → BOG</div>
+      <div class="muted">Avianca AV154 · mar 21 jul · 07:00 → 11:30 · Booking <span class="code">AF925N</span></div>
+    </div>
+    <div class="res-item">
+      <div class="title">BOG → MAD (Barajas T4S)</div>
+      <div class="muted">Avianca AV26 · mar 21 jul 15:10 → mié 22 jul 07:40 · Booking <span class="code">AF925N</span></div>
+    </div>
+    <div class="res-item">
+      <div class="title">MAD → PAR (Charles de Gaulle)</div>
+      <div class="muted">Iberia IB0585 · mié 22 jul · 09:45 → 11:55 · Localizador <span class="code">NBYBJ</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>✈ Vuelos internos</h2>
+    <div class="res-item">
+      <div class="title">Cracovia → Budapest</div>
+      <div class="muted">Ryanair FR9751 · dom 9 ago · 14:35 → 15:45 · Reserva <span class="code">V2Q1SM</span></div>
+    </div>
+    <div class="res-item">
+      <div class="title">Budapest → Dubrovnik</div>
+      <div class="muted">Ryanair FR2488 · mar 11 ago · 07:00 → 08:15 · Reserva <span class="code">ZRZJFR</span></div>
+    </div>
+    <div class="res-item">
+      <div class="title">Split → Barcelona</div>
+      <div class="muted">Vueling VY2479 · sáb 15 ago · 08:30 → 10:45 (T1) · Confirmado para Diego y Valentina — <strong>verificar el resto</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>✈ Vuelos de regreso</h2>
+    <div class="res-item">
+      <div class="title">MAD → BOG</div>
+      <div class="muted">Avianca AV183 · lun 17 ago · 13:10 → 16:35</div>
+    </div>
+    <div class="res-item">
+      <div class="title">BOG → BUE (Aeroparque)</div>
+      <div class="muted">Avianca AV155 · lun 17 ago 21:15 → mar 18 ago 05:40</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🚆 Trenes</h2>
+    <div class="res-item"><div class="title">París Gare du Nord → Bruselas Midi</div><div class="muted">Eurostar 9481 · sáb 25 jul · 19:25 → 20:47 · PNR <span class="code">67KDJ3</span></div></div>
+    <div class="res-item"><div class="title">Bruselas Midi → Ámsterdam Centraal</div><div class="muted">Eurocity Direct 9543 · mar 28 jul · 11:49 → 14:09 · Ref <span class="code">TMCWJQB</span></div></div>
+    <div class="res-item"><div class="title">Ámsterdam Centraal → Berlín Hbf</div><div class="muted">vie 31 jul · ~06:00 → ~12:01 · Reserva <span class="code">572720134775</span></div></div>
+    <div class="res-item"><div class="title">Berlín Hbf → Praga hl.n.</div><div class="muted">RegioJet 385 · lun 3 ago · 17:28 → 21:25 · Ref <span class="code">584528565738</span></div></div>
+    <div class="res-item"><div class="title">Praga-Holešovice → Viena Hbf</div><div class="muted">RegioJet 251 · mié 5 ago · 10:36 → 14:49 · Ref <span class="code">580528566031</span></div></div>
+    <div class="res-item"><div class="title">Viena Hbf → Cracovia Główny</div><div class="muted">EC 206 · vie 7 ago · 08:10 → 13:31</div></div>
+    <div class="res-item"><div class="title">Barcelona Sants → Madrid Atocha</div><div class="muted">iryo 06320 · sáb 15 ago · 12:14 → 15:16 · Localizador <span class="code">7FPTP1</span></div></div>
+  </div>
+
+  <div class="card">
+    <h2>🚢 Ferry</h2>
+    <div class="res-item"><div class="title">Dubrovnik → Split</div><div class="muted">TP Line (vía Korčula, Hvar, Milna) · jue 13 ago · 08:00 → 13:25</div></div>
+  </div>
+
+  <div class="card">
+    <h2>🏨 Alojamiento</h2>
+    <div class="res-item"><div class="title">París</div><div class="muted">Airbnb — 44 Rue Laffitte, 75009 · 22–25 jul (3 noches) · check-in 15h / check-out 11h</div></div>
+    <div class="res-item"><div class="title">Bruselas</div><div class="muted">Airbnb — Rue d'Argent 16, 1000 · 25–28 jul (3 noches)</div></div>
+    <div class="res-item"><div class="title">Ámsterdam</div><div class="muted">Airbnb — Amaliastraat 20, 1052 · 28–31 jul (3 noches)</div></div>
+    <div class="res-item"><div class="title">Berlín</div><div class="muted">Hotel AMANO — Auguststr. 43/Ecke Rosenthaler Str., 10119 · 31 jul–3 ago (3 noches) · 2 habitaciones: Double Room (conf. <span class="code">996625822</span>) y M Apartment (conf. <span class="code">996624006</span>)</div></div>
+    <div class="res-item"><div class="title">Praga</div><div class="muted">Airbnb — Ve Smečkách 28, Praha 1 · 3–5 ago (2 noches)</div></div>
+    <div class="res-item"><div class="title">Viena</div><div class="muted">Airbnb — Gottfried-Keller-Gasse 3, 1030 · 5–7 ago (2 noches)</div></div>
+    <div class="res-item"><div class="title">Cracovia</div><div class="muted">Airbnb — Świętego Jana 13, 33-332 · 7–9 ago (2 noches)</div></div>
+    <div class="res-item"><div class="title">Budapest</div><div class="muted">Airbnb — Akácfa utca 50, 1072 · 9–11 ago (2 noches)</div></div>
+    <div class="res-item"><div class="title">Dubrovnik</div><div class="muted">Airbnb — Ulica kneza Hrvaša 13, 20000 · 11–13 ago (2 noches)</div></div>
+    <div class="res-item"><div class="title">Split</div><div class="muted">Airbnb — Kamenita ulica 1, 21000 · 13–15 ago (2 noches)</div></div>
+    <div class="res-item"><div class="title">Madrid</div><div class="muted">Airbnb — Calle de Ayala 34, 28001 · 15–17 ago (2 noches)</div></div>
+  </div>
+</section>
+
+<!-- CIUDADES -->
+<section class="view" id="view-ciudades">
+  <input class="search-box" id="citySearch" placeholder="Buscar ciudad, lugar o plato...">
+  <div id="cityList"></div>
+</section>
+
+<!-- CHECKLIST -->
+<section class="view" id="view-checklist">
+  <div class="card">
+    <h2>Progreso</h2>
+    <div class="progress-wrap"><div class="progress-bar" id="progBar"></div></div>
+    <div class="muted" id="progLbl">0 de 0 completado</div>
+  </div>
+  <div id="checklistWrap"></div>
+</section>
+
+<!-- DATOS UTILES -->
+<section class="view" id="view-util">
+  <div class="card">
+    <h2>🔌 Enchufes y voltaje</h2>
+    <p class="muted">Toda Europa continental usa <strong>enchufe tipo C/F (redondo, 2 clavijas)</strong>, 220-230V. Llevá un adaptador universal (no hace falta transformador de voltaje, los cargadores de celular/notebook son multivoltaje). Croacia, Austria, Alemania, Francia, Bélgica, Holanda, Chequia, Polonia, Hungría y España: todos tipo C/F.</p>
+  </div>
+
+  <div class="card">
+    <h2>💶 Moneda por país</h2>
+    <table class="info">
+      <tr><th>País</th><th>Moneda</th></tr>
+      <tr><td>Francia, Bélgica, Países Bajos, Alemania, Austria, España</td><td>Euro (€)</td></tr>
+      <tr><td>Chequia</td><td>Corona checa (CZK)</td></tr>
+      <tr><td>Polonia</td><td>Złoty (PLN)</td></tr>
+      <tr><td>Hungría</td><td>Forinto (HUF)</td></tr>
+      <tr><td>Croacia</td><td>Euro (€) — adoptado en 2023</td></tr>
+    </table>
+    <p class="muted" style="margin-top:8px;">Tip: en Chequia, Polonia y Hungría conviene sacar algo de efectivo local (cajeros con buena tasa: Euronet suele tener comisión alta, mejor bancos como Revolut/tarjeta sin comisión).</p>
+  </div>
+
+  <div class="card">
+    <h2>💳 Propinas</h2>
+    <table class="info">
+      <tr><td>Francia / Bélgica</td><td>El servicio suele estar incluido; redondear o dejar 5-10% en restaurantes está bien visto.</td></tr>
+      <tr><td>Países Bajos / Alemania / Austria</td><td>5-10%, se suele redondear al pagar ("stimmt so").</td></tr>
+      <tr><td>Chequia / Polonia / Hungría</td><td>10% es habitual en restaurantes.</td></tr>
+      <tr><td>Croacia</td><td>10% en restaurantes, no obligatorio pero apreciado.</td></tr>
+      <tr><td>España</td><td>No es obligatoria ni tan esperada; redondear alcanza.</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>🚨 Emergencias</h2>
+    <p><strong>112</strong> — número único de emergencias en toda la Unión Europea (policía, ambulancia, bomberos). Funciona también en Croacia.</p>
+  </div>
+
+  <div class="card">
+    <h2>📱 Apps útiles</h2>
+    <ul>
+      <li><strong>Google Maps</strong> — descargar los mapas offline de cada ciudad antes de viajar.</li>
+      <li><strong>Citymapper / Google Maps</strong> — transporte público (funciona bien en París, Berlín, Ámsterdam, Viena).</li>
+      <li><strong>Omio / Trainline</strong> — para ver los tickets de tren comprados y horarios en tiempo real.</li>
+      <li><strong>Revolut / Wise</strong> — tarjeta multi-moneda, mejor tipo de cambio que casas de cambio.</li>
+      <li><strong>XE Currency</strong> — conversor de moneda offline.</li>
+      <li><strong>Too Good To Go</strong> — comida de panaderías/restaurantes a mitad de precio, disponible en casi todas estas ciudades.</li>
+      <li><strong>WhatsApp</strong> — con roaming/eSIM funciona en toda la UE sin cargo extra dentro del bloque.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>📶 Conectividad</h2>
+    <p class="muted">Con una eSIM (Holafly, Airalo, Saily) o un roaming de compañía argentina con "Europa como en casa" alcanza para moverse por todos los países del itinerario sin cambiar de chip, salvo Reino Unido si lo agregaran (no está en este itinerario). Croacia también está incluida en la UE a efectos de roaming.</p>
+  </div>
+
+  <div class="card">
+    <h2>🚄 Transporte en cada ciudad</h2>
+    <table class="info">
+      <tr><td>París</td><td>Metro + app Bonjour RATP; comprar carnet de tickets o usar Navigo Easy.</td></tr>
+      <tr><td>Bruselas</td><td>Caminable en el centro; STIB/MIVB para metro y tranvía.</td></tr>
+      <tr><td>Ámsterdam</td><td>Tarjeta OV-chipkaart o pago contactless directo en tranvías/metro.</td></tr>
+      <tr><td>Berlín</td><td>BVG — comprar Tageskarte (pase diario) si se usa mucho el transporte.</td></tr>
+      <tr><td>Praga</td><td>Tranvías muy prácticos, boletos por tiempo (30/90 min) en máquinas o app PID Lítačka.</td></tr>
+      <tr><td>Viena</td><td>Metro (U-Bahn) excelente, pase de 48h conviene si se usa seguido.</td></tr>
+      <tr><td>Cracovia</td><td>Centro histórico caminable; tranvía para ir más lejos.</td></tr>
+      <tr><td>Budapest</td><td>Metro + tranvía; BudapestGO app para boletos.</td></tr>
+      <tr><td>Dubrovnik / Split</td><td>Cascos antiguos peatonales, sin autos.</td></tr>
+      <tr><td>Madrid</td><td>Metro muy eficiente; Barrio Salamanca queda cerca de Serrano/Velázquez (L4/L5).</td></tr>
+    </table>
+  </div>
+</section>
+
+</main>
+
+<footer>Hecho con cariño para tu viaje · Julio–Agosto 2026</footer>
+
+<script>
+const TRIP_START = new Date('2026-07-21T00:00:00');
+const TRIP_END = new Date('2026-08-18T00:00:00');
+
+const cities = [
+  {name:"París", dates:"22–25 jul", flag:"🇫🇷"},
+  {name:"Bruselas", dates:"25–28 jul", flag:"🇧🇪"},
+  {name:"Ámsterdam", dates:"28–31 jul", flag:"🇳🇱"},
+  {name:"Berlín", dates:"31 jul–3 ago", flag:"🇩🇪"},
+  {name:"Praga", dates:"3–5 ago", flag:"🇨🇿"},
+  {name:"Viena", dates:"5–7 ago", flag:"🇦🇹"},
+  {name:"Cracovia", dates:"7–9 ago", flag:"🇵🇱"},
+  {name:"Budapest", dates:"9–11 ago", flag:"🇭🇺"},
+  {name:"Dubrovnik", dates:"11–13 ago", flag:"🇭🇷"},
+  {name:"Split", dates:"13–15 ago", flag:"🇭🇷"},
+  {name:"Madrid", dates:"15–17 ago", flag:"🇪🇸"},
+];
+
+const days = [
+  {date:"Mar 21 jul", type:"travel", title:"✈ Buenos Aires → Bogotá → Madrid", meta:"AV154 07:00–11:30 · AV26 15:10 (llega 22 jul 07:40)"},
+  {date:"Mié 22 jul", type:"travel", title:"✈ Madrid → París", meta:"IB0585 09:45–11:55 · Llegada a Airbnb 44 Rue Laffitte, check-in 15h"},
+  {date:"Jue 23 – Vie 24 jul", type:"stay", title:"🏠 París", meta:"Airbnb 44 Rue Laffitte, 75009"},
+  {date:"Sáb 25 jul", type:"travel", title:"🚆 París → Bruselas", meta:"Eurostar 9481, 19:25–20:47 · Check-in Rue d'Argent 16, 16h"},
+  {date:"Dom 26 – Lun 27 jul", type:"stay", title:"🏠 Bruselas", meta:"Airbnb Rue d'Argent 16 · posible excursión a Gante/Brujas"},
+  {date:"Mar 28 jul", type:"travel", title:"🚆 Bruselas → Ámsterdam", meta:"Eurocity Direct 9543, 11:49–14:09 · Check-in Amaliastraat 20, 15h"},
+  {date:"Mié 29 – Jue 30 jul", type:"stay", title:"🏠 Ámsterdam", meta:"Airbnb Amaliastraat 20"},
+  {date:"Vie 31 jul", type:"travel", title:"🚆 Ámsterdam → Berlín", meta:"~06:00–12:01 · Check-in Hotel AMANO, Auguststr. 43, 15h"},
+  {date:"Sáb 1 – Dom 2 ago", type:"stay", title:"🏠 Berlín", meta:"Hotel AMANO"},
+  {date:"Lun 3 ago", type:"travel", title:"🚆 Berlín → Praga", meta:"RegioJet 385, 17:28–21:25 · Check-in Ve Smečkách 28"},
+  {date:"Mar 4 ago", type:"stay", title:"🏠 Praga", meta:"Airbnb Ve Smečkách 28"},
+  {date:"Mié 5 ago", type:"travel", title:"🚆 Praga → Viena", meta:"RegioJet 251, 10:36–14:49 · Check-in Gottfried-Keller-Gasse 3"},
+  {date:"Jue 6 ago", type:"stay", title:"🏠 Viena", meta:"Airbnb Gottfried-Keller-Gasse 3"},
+  {date:"Vie 7 ago", type:"travel", title:"🚆 Viena → Cracovia", meta:"EC 206, 08:10–13:31 · Check-in Świętego Jana 13"},
+  {date:"Sáb 8 ago", type:"stay", title:"🏠 Cracovia", meta:"Airbnb Świętego Jana 13"},
+  {date:"Dom 9 ago", type:"travel", title:"✈ Cracovia → Budapest", meta:"Ryanair FR9751, 14:35–15:45 · Check-in Akácfa utca 50"},
+  {date:"Lun 10 ago", type:"stay", title:"🏠 Budapest", meta:"Airbnb Akácfa utca 50"},
+  {date:"Mar 11 ago", type:"travel", title:"✈ Budapest → Dubrovnik", meta:"Ryanair FR2488, 07:00–08:15 · Check-in Ulica kneza Hrvaša 13"},
+  {date:"Mié 12 ago", type:"stay", title:"🏠 Dubrovnik", meta:"Airbnb Ulica kneza Hrvaša 13"},
+  {date:"Jue 13 ago", type:"travel", title:"🚢 Dubrovnik → Split (ferry)", meta:"TP Line, 08:00–13:25 · Check-in Kamenita ulica 1"},
+  {date:"Vie 14 ago", type:"stay", title:"🏠 Split", meta:"Airbnb Kamenita ulica 1 · posible excursión a Hvar"},
+  {date:"Sáb 15 ago", type:"travel", title:"✈🚆 Split → Barcelona → Madrid", meta:"Vueling VY2479 08:30–10:45 · iryo 06320 12:14–15:16 · Check-in Calle de Ayala 34"},
+  {date:"Dom 16 ago", type:"stay", title:"🏠 Madrid", meta:"Airbnb Calle de Ayala 34"},
+  {date:"Lun 17 – Mar 18 ago", type:"travel", title:"✈ Madrid → Bogotá → Buenos Aires", meta:"AV183 13:10–16:35 · AV155 21:15 (llega 18 ago 05:40)"},
+];
+
+const cityGuide = [
+{
+  city:"París", flag:"🇫🇷",
+  visitar:["Torre Eiffel + Trocadéro (mejores vistas simétricas)","Museo del Louvre","Montmartre y Sacré-Cœur","Jardines de Luxemburgo","Palais Royal, Columnas de Buren","Rue Crémieux (calle de casas pastel, dist. 12)","Passage des Panoramas y Passage Jouffroy (pasajes s.XIX, cerca del alojamiento)"],
+  comer:["Pink Mamma (Pigalle, reservar)","Bouillon Chartier (bistró histórico económico)","Le Comptoir de la Gastronomie (Les Halles)","Angelina (chocolate caliente icónico)","Stohrer (rue Montorgueil, pastelería desde 1730)","Ritz Paris Le Comptoir (pastelería de François Perret)","Brunch: Vesper o Ladurée Champs-Élysées"],
+  moda:["Galeries Lafayette y Printemps Haussmann (a pasos del alojamiento)","Le Marais: Rue des Francs-Bourgeois, Merci, The Broken Arm","Rue Montorgueil","Vintage: Thanx God I'm a VIP, Free'P'Star, Kilo Shop","Marché aux Puces de Saint-Ouen (mayor mercado vintage de Europa)"],
+  viral:["Rue Crémieux","Pont Alexandre III al atardecer","Le Consulat en Montmartre (fachada roja icónica)","Trocadéro golden hour"]
+},
+{
+  city:"Bruselas", flag:"🇧🇪",
+  visitar:["Grand-Place","Manneken Pis","Galerías Reales de Saint-Hubert","Atomium","Gare Maritime (Tour & Taxis, arquitectura espectacular)","Barrio Saint-Géry"],
+  comer:["Le Funambule (waffles junto a Manneken Pis)","Galerías Saint-Hubert: mejillones con papas","Pierre Marcolini (chocolate gourmet, Grand Sablon)","Neuhaus y Godiva (chocolaterías clásicas)","Brunch en zona Saint-Boniface"],
+  moda:["Rue Antoine Dansaert: Stijl (Dries Van Noten, Ann Demeulemeester)","ICON (concept store diseñadores emergentes)","Vintage: Isabelle Bajart, Gabriele Vintage","Place du Jeu de Balle (mercadillo de pulgas diario)","Brussels Vintage Market (1er domingo del mes)"],
+  viral:["Foto del gofre con la Grand-Place de fondo","Gare Maritime","Place du Jeu de Balle","Mont des Arts al anochecer"]
+},
+{
+  city:"Ámsterdam", flag:"🇳🇱",
+  visitar:["Canales del Grachtengordel","Jordaan","Museumplein (Rijksmuseum, Van Gogh)","Casa de Ana Frank","STRAAT Museum (arte urbano, muelle NDSM)","Brouwersgracht (el canal más lindo)"],
+  comer:["Pluk (Nueve Calles, brunch fotogénico)","The Avocado Show","Mama Kelly (interiores rosa/dorado, viral)","Calf & Bloom (brunch junto al canal)","Van Wonderen Stroopwafels / Lanskroon","Albert Cuyp Market"],
+  moda:["De Negen Straatjes (Nueve Calles): epicentro de moda","Vintage: Zipper, Laura Dols, Spiegelbeeld","Kinkerstraat (cerca del alojamiento, más local)","Waterlooplein (mercadillo diario)"],
+  viral:["Negen Straatjes en general","STRAAT Museum en NDSM","Brouwersgracht / Café Papeneiland","Cafés con batidos 'unicornio'"]
+},
+{
+  city:"Berlín", flag:"🇩🇪",
+  visitar:["Puerta de Brandeburgo","Reichstag (cúpula, reservar)","Isla de los Museos","East Side Gallery ('El Beso')","Haus Schwarzenberg (arte urbano, a metros del hotel)","Markthalle Neun (jueves de street food)"],
+  comer:["Sofi Bakery (Mitte)","Albatross Bakery","Markthalle Neun","Kaffee.Bar (Prenzlauer Berg, brunch)","Marie's Café","Froindlichst (vegano)"],
+  moda:["Rosenthaler Str. / Neue Schönhauser Str. (a pasos del hotel)","Made in Berlin (vintage barato)","Das Neue Schwarz (vintage de archivo: Margiela, CDG)","Pick'nWeight (vintage por kilo)","Mercado de Mauerpark (domingos)","Bikini Berlin (concept mall)"],
+  viral:["Rooftop de Tempelhof","Klunkerkranich (rooftop bar)","Badeschiff (piscina flotante en el Spree)","East Side Gallery"]
+},
+{
+  city:"Praga", flag:"🇨🇿",
+  visitar:["Puente de Carlos","Plaza de la Ciudad Vieja (Reloj Astronómico)","Castillo de Praga y Catedral de San Vito","Callejón de Oro","Vinohrady (menos turístico)","Letná Park (mirador)"],
+  comer:["Eska Restaurant & Bakery (Karlín, brunch domingo, reservar)","Café Savoy","Café Louvre","Café Fin (Vinohrady, brunch)","Náplavka Market (sábados)","Terasa U Prince (rooftop con vista al reloj astronómico)"],
+  moda:["Náplavka Market: vintage y segunda mano","Bohemian Retro","Kolbenova (mercadillo de pulgas grande)","Palladium y MYSLBEK (shopping centers cerca del centro)"],
+  viral:["Starbucks dentro del Castillo de Praga (rooftop viral)","Terasa U Prince al atardecer","Fotoautomat (fotomatones analógicos)","Golden Lane"]
+},
+{
+  city:"Viena", flag:"🇦🇹",
+  visitar:["Palacio de Schönbrunn","Catedral de San Esteban","Palacio de Belvedere ('El Beso' de Klimt)","Hundertwasserhaus","MQ Libelle (terraza sobre el Museo Leopold)"],
+  comer:["Joseph Brot (Landstraßer Hauptstraße, cerca del alojamiento)","Ströck (panadería/bistró)","Café Central (ir temprano en día laboral)","Vollpension (café retro)","Ulrich (brunch de moda)","Meierei im Stadtpark (brunch sofisticado)"],
+  moda:["Mariahilfer Straße (calle comercial juvenil)","Neubaugasse: vintage y boutiques independientes","Uppers & Downers, Bootik 54 (vintage)","Song, Wolfensson, Not Another Concept Store (diseño de vanguardia)"],
+  viral:["MQ Libelle al atardecer","Dachboden (25hours Hotel, rooftop)","Café Central / Vollpension","Hundertwasserhaus"]
+},
+{
+  city:"Cracovia", flag:"🇵🇱",
+  visitar:["Rynek Główny y Sukiennice (Lonja de los Paños)","Basílica de Santa María","Castillo de Wawel","Kazimierz (antiguo barrio judío)","Puente del Amor","Escaleras de frases célebres tras la Iglesia de San José"],
+  comer:["Wesoła Cafe (brunch)","Kolanko No 6","Camelot Cafe (antiguo burdel reconvertido, muy fotogénico)","Charlotte (café-panadería francesa)","Bottiglieria 1881 (única estrella Michelin, Kazimierz)","Cheder Café (Kazimierz)"],
+  moda:["Calle Floriańska","Hala Targowa (mercadillo hipster)","Kazimierz: boutiques y vintage entre calles empedradas","Sukiennice: ámbar báltico y artesanía"],
+  viral:["Buble Toast (bar con bañera de pelotas de colores)","Be Happy Museum","Puente del Amor al atardecer"]
+},
+{
+  city:"Budapest", flag:"🇭🇺",
+  visitar:["Gran Sinagoga (Dohány utca)","Parlamento y orilla del Danubio","Bastión de los Pescadores y Buda Castle al atardecer","Mercado Central (Nagycsarnok)","Street art del Jewish Quarter","Gozsdu Udvar"],
+  comer:["Cirkusz (Dob utca, brunch top)","STIKA (invernadero, huevos poché)","Mazel Tov (patio israelí-mediterráneo)","Aran Bakery","Espresso Embassy","My Little Melbourne"],
+  moda:["Retrock (vintage más grande de Budapest)","Ludovika (vintage años 70-80)","Szputnyik (vintage y moda local)","Gozsdu Antik Market (sábados)","Király utca y Dob utca"],
+  viral:["Szimpla Kert (ruin bar icónico con Trabant)","High Note SkyBar, 360 Bar, The Duchess, Leo Rooftop (temporada abr-sep)","White Raven"]
+},
+{
+  city:"Dubrovnik", flag:"🇭🇷",
+  visitar:["Murallas de la ciudad (paseo completo)","Stradun","Fuerte Lovrijenac","Minčeta Fortress (cancha de básquet en la azotea)","Isla de Lokrum (barco corto)"],
+  comer:["Lucin Kantun (tapas croatas escondidas)","Konoba Pupo (black risotto)","Nautika (fine dining con vista, junto a Pile Gate)","Above 5 (rooftop)","Pizzeria Tabasco","Gradska Kavana Arsenal (café histórico, brunch)"],
+  moda:["Stradun: boutiques de lujo (YSL, Chloé, Celine)","Life According to Kawa (concept store de diseño croata)","Gundulićeva Poljana (mercado matutino)","Antiques Street Market Lapad (domingos 9-13h)"],
+  viral:["Buža Bar I y II (bares en los acantilados, solo efectivo, ir temprano)","Coral Beach Club, Sunset Beach Dubrovnik","Banje Beach","Mount Srđ en teleférico"]
+},
+{
+  city:"Split", flag:"🇭🇷",
+  visitar:["Palacio de Diocleciano (Peristilo, sótanos, catedral)","Riva (paseo marítimo)","Mercado Pazar","Marjan Hill (miradores y playas escondidas)"],
+  comer:["Villa Spiza (cocina local fresca)","Restaurant Šug (Tolstojeva)","ZOI (fine dining en la muralla)","Restaurant Dvor (frente al mar)","Konoba Fetivi (recomendado Michelin)"],
+  moda:["CROATA (corbatas de seda, origen croata)","Boutiques de aceite de oliva y vino dentro del palacio","Pazar Green Market"],
+  viral:["Bačvice (playa de arena, la más famosa de Croacia)","Mistral Beach Club (Radisson Blu)","Excursión a Hvar: Carpe Diem Beach Club, Fortaleza Španjola"]
+},
+{
+  city:"Madrid", flag:"🇪🇸",
+  visitar:["Barrio de Salamanca (caminar sus calles)","Puerta de Alcalá y Parque de El Retiro","Museo del Prado / Thyssen","Mercado de La Paz (Calle de Ayala, a metros del Airbnb)","Platea Madrid (mercado gastronómico de diseño)","Palacio de Cibeles / mirador CentroCentro"],
+  comer:["La Duquesita (pastelería icónica desde 1914, imprescindible)","Mercado de La Paz","La Gamella (Salamanca)","Dulce Safari (Goya, brunch)","Platea Madrid"],
+  moda:["Calle Serrano: Loewe, Prada, Gucci, Carolina Herrera","Calle Ayala: Mercado de La Paz + boutiques de barrio","Lagasca y Claudio Coello: Sézane, COS, Zadig & Voltaire","Vintage en Malasaña: Magpie, Kinda Kinks, La Industria (Calle Velarde)","El Rastro (domingos): Pilar Ilusión (Loewe y Chanel vintage)"],
+  viral:["La Taberna de Rosi","El Ginkgo Restaurante & Sky Bar (piscina infinita)","El Jardín de Diana (rooftop tipo jardín secreto)"]
+},
+{
+  city:"Barcelona (escala)", flag:"🇪🇸",
+  visitar:["Sagrada Familia (reservar entrada online)","Passeig de Gràcia: Casa Batlló y La Pedrera (por fuera)","Barrio Gótico y Plaça Reial","Palau de la Música Catalana"],
+  comer:["Bar La Plata (Gótic, desde 1945)","Bar del Pla (Born)","Federal Café (brunch rápido, buen wifi)","La Pallaresa (chocolate a la taza desde 1947)"],
+  moda:["Passeig de Gràcia: lujo (LV, Gucci, Chanel)","Portal de l'Àngel: cadenas accesibles","El Raval: vintage"],
+  viral:["Nobu Hotel Barcelona (rooftop cerca de Sants)","Almanac Barcelona (rooftop con piscina)","Bunkers del Carmel (si sobra tiempo)"]
+}
+];
+
+const checklistData = [
+  {cat:"📄 Documentación", items:[
+    "Pasaporte con al menos 6 meses de vigencia (los 4 viajeros)",
+    "Fotocopia/foto digital del pasaporte y DNI",
+    "Reservas de vuelos, trenes, ferry y alojamiento descargadas offline",
+    "Seguro de viaje contratado e impreso/guardado",
+    "Licencia de conducir internacional (si van a alquilar auto en algún punto)",
+    "Verificar si se necesita visa Schengen o ETIAS según pasaporte",
+  ]},
+  {cat:"💰 Dinero y tarjetas", items:[
+    "Avisar al banco/tarjeta que vas a viajar (evitar bloqueos)",
+    "Tarjeta Revolut/Wise cargada para mejor tipo de cambio",
+    "Algo de efectivo en euros para el inicio del viaje",
+    "Guardar copia de números de tarjetas por si se pierden",
+  ]},
+  {cat:"🧳 Equipaje", items:[
+    "Revisar franquicia de equipaje de cada vuelo (Ryanair y Vueling son estrictas)",
+    "Balanza de equipaje de mano",
+    "Adaptador de enchufe universal (tipo C/F)",
+    "Cargador portátil (power bank)",
+    "Ropa para clima variado: 20-30°C en julio/agosto, más fresco en Ámsterdam/Berlín",
+    "Calzado cómodo para caminar + algo más 'fashion' para salidas",
+    "Necessaire con líquidos según norma de cabina (envases de -100ml)",
+  ]},
+  {cat:"📱 Antes de salir", items:[
+    "Activar eSIM o roaming internacional",
+    "Descargar mapas offline de cada ciudad en Google Maps",
+    "Descargar apps: Omio, Citymapper, Revolut, Too Good To Go",
+    "Guardar este itinerario en el celu (o el link de esta página)",
+    "Hacer check-in online de los vuelos cuando se habilite",
+    "Imprimir o guardar los tickets de tren (algunos exigen impresión física, ej. Eurostar/Iryo revisar)",
+  ]},
+  {cat:"🏠 Antes de salir de casa", items:[
+    "Confirmar horarios de check-in/check-out con cada anfitrión de Airbnb",
+    "Avisar dirección de estadía a alguien de confianza",
+    "Dejar copia de documentación importante con un familiar",
+  ]},
+];
+
+// RENDER TABS
+document.querySelectorAll('nav button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-'+btn.dataset.view).classList.add('active');
+    window.scrollTo(0,0);
+  });
+});
+
+// COUNTDOWN
+function renderCountdown(){
+  const now = new Date();
+  const numEl = document.getElementById('countdownNum');
+  const lblEl = document.getElementById('countdownLbl');
+  if(now < TRIP_START){
+    const diff = Math.ceil((TRIP_START-now)/86400000);
+    numEl.textContent = diff;
+    lblEl.textContent = "días para el viaje";
+  } else if(now <= TRIP_END){
+    const diff = Math.ceil((now-TRIP_START)/86400000)+1;
+    numEl.textContent = "Día "+diff;
+    lblEl.textContent = "¡están de viaje!";
+  } else {
+    numEl.textContent = "✓";
+    lblEl.textContent = "viaje completado";
+  }
+}
+renderCountdown();
+
+// ROUTE CHIPS
+const routeWrap = document.getElementById('routeChips');
+cities.forEach(c=>{
+  const span = document.createElement('span');
+  span.textContent = `${c.flag} ${c.name} (${c.dates})`;
+  routeWrap.appendChild(span);
+});
+
+// DAY LIST
+const dayList = document.getElementById('dayList');
+days.forEach(d=>{
+  const div = document.createElement('div');
+  div.className = 'daycard'+(d.type==='travel'?' travel':'');
+  div.innerHTML = `<div class="date">${d.date}</div><div class="desc">${d.title}</div><div class="meta">${d.meta}</div>`;
+  dayList.appendChild(div);
+});
+
+// CITY GUIDE
+const cityList = document.getElementById('cityList');
+function renderCities(filter=''){
+  cityList.innerHTML='';
+  const f = filter.toLowerCase();
+  cityGuide.forEach((c,idx)=>{
+    const text = JSON.stringify(c).toLowerCase();
+    if(f && !text.includes(f)) return;
+    const acc = document.createElement('div');
+    acc.className = 'city-accordion';
+    acc.innerHTML = `
+      <div class="city-head">
+        <h3>${c.flag} ${c.city}</h3>
+        <span class="arrow">▾</span>
+      </div>
+      <div class="city-body">
+        <h4>Qué visitar</h4><ul>${c.visitar.map(i=>`<li>${i}</li>`).join('')}</ul>
+        <h4>Dónde comer</h4><ul>${c.comer.map(i=>`<li>${i}</li>`).join('')}</ul>
+        <h4>Moda y compras</h4><ul>${c.moda.map(i=>`<li>${i}</li>`).join('')}</ul>
+        <h4 class="tag-viral">Viral / tendencia</h4><ul>${c.viral.map(i=>`<li>${i}</li>`).join('')}</ul>
+      </div>`;
+    acc.querySelector('.city-head').addEventListener('click',()=>acc.classList.toggle('open'));
+    cityList.appendChild(acc);
+  });
+}
+renderCities();
+document.getElementById('citySearch').addEventListener('input',e=>renderCities(e.target.value));
+
+// CHECKLIST
+const checklistWrap = document.getElementById('checklistWrap');
+let saved = {};
+try{ saved = JSON.parse(localStorage.getItem('europa26checklist')||'{}'); }catch(e){ saved={}; }
+
+function saveChecklist(){ localStorage.setItem('europa26checklist', JSON.stringify(saved)); updateProgress(); }
+
+let totalItems=0;
+checklistData.forEach((cat,ci)=>{
+  const catDiv = document.createElement('div');
+  catDiv.className='checklist-cat card';
+  const h3 = document.createElement('h3');
+  h3.textContent = cat.cat;
+  catDiv.appendChild(h3);
+  cat.items.forEach((item,ii)=>{
+    totalItems++;
+    const key = ci+'-'+ii;
+    const label = document.createElement('label');
+    label.className='check';
+    const checked = !!saved[key];
+    label.innerHTML = `<input type="checkbox" ${checked?'checked':''}> <span class="${checked?'done':''}">${item}</span>`;
+    const input = label.querySelector('input');
+    const span = label.querySelector('span');
+    input.addEventListener('change',()=>{
+      saved[key]=input.checked;
+      span.classList.toggle('done', input.checked);
+      saveChecklist();
+    });
+    catDiv.appendChild(label);
+  });
+  checklistWrap.appendChild(catDiv);
+});
+
+function updateProgress(){
+  const done = Object.values(saved).filter(Boolean).length;
+  const pct = totalItems ? Math.round(done/totalItems*100) : 0;
+  document.getElementById('progBar').style.width = pct+'%';
+  document.getElementById('progLbl').textContent = `${done} de ${totalItems} completado`;
+}
+updateProgress();
+</script>
+</body>
+</html>
