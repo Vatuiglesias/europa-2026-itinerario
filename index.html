@@ -642,40 +642,58 @@ const dayList = document.getElementById('dayList');
 const todayStr = todayISO(0);
 const typeLabel = {travel:'Traslado', excursion:'Excursión', stay:'Estadía'};
 days.forEach(d=>{
-  const div = document.createElement('div');
   const isToday = d.iso.includes(todayStr);
-  div.className = 'daycard '+d.type+(isToday?' today':'');
+  const hoyPill = isToday ? ' <span class="pill accent" style="margin-left:6px;">HOY</span>' : '';
 
-  let routeBar = '';
   if(d.type==='travel'){
     const dparts = d.date.split(' ');
     const shortDate = dparts.length>=3 ? `${dparts[1]} ${dparts[2]}` : d.date;
     const fromColor = d.fromCity ? cityColor(d.fromCity,45) : null;
     const toColor = d.toCity ? cityColor(d.toCity,45) : null;
     const modeIcon = d.mode==='Vuelo' ? '✈' : d.mode==='Ferry' ? '⛴' : d.mode && d.mode.includes('Vuelo') ? '✈' : '🚆';
-    const boxes = [];
-    if(d.fromCity) boxes.push(`<div class="tt-box"><span class="tt-date">${shortDate}</span><span class="tt-city" style="color:${fromColor}">${d.fromCity}</span></div>`);
-    boxes.push(`<div class="tt-box tt-mid">
-      <div class="tt-mid-top"><span class="tt-date">${d.depTime||''}</span><span>TRASLADO</span></div>
-      ${d.mode||d.via ? `<div class="tt-subline">${modeIcon} ${d.mode||''}${d.via?' · '+d.via:''}</div>` : ''}
-    </div>`);
-    if(d.toCity) boxes.push(`<div class="tt-box"><span class="tt-date">${shortDate}</span><span class="tt-city" style="color:${toColor}">${d.toCity}</span></div>`);
-    routeBar = `<div class="travel-timeline">${boxes.join('')}</div>`;
+    let firstId = null;
+
+    if(d.fromCity){
+      const fromDiv = document.createElement('div');
+      fromDiv.className = 'daycard stay';
+      fromDiv.setAttribute('style', `border-left-color:${fromColor};background:${cityBg(d.fromCity)};`);
+      fromDiv.innerHTML = `<div class="date">${shortDate}<span class="trbadge" style="background:${fromColor};color:#fff;">${d.fromCity}</span></div>`;
+      if(isToday){ fromDiv.id = 'todayDayCard'; firstId = true; }
+      dayList.appendChild(fromDiv);
+    }
+
+    const midDiv = document.createElement('div');
+    midDiv.className = 'daycard travel'+(isToday && !firstId ? ' today':'');
+    midDiv.innerHTML = `<div class="date">${d.depTime||''}<span class="trbadge travel">TRASLADO</span>${(!d.fromCity && isToday)?hoyPill:''}</div><div class="desc">${modeIcon} ${d.mode||''}${d.via?' · '+d.via:''}</div>`;
+    if(isToday && !d.fromCity){ midDiv.id = 'todayDayCard'; }
+    dayList.appendChild(midDiv);
+
+    if(d.toCity){
+      const toDiv = document.createElement('div');
+      toDiv.className = 'daycard stay';
+      toDiv.setAttribute('style', `border-left-color:${toColor};background:${cityBg(d.toCity)};`);
+      toDiv.innerHTML = `<div class="date">${shortDate}<span class="trbadge" style="background:${toColor};color:#fff;">${d.toCity}</span></div>`;
+      dayList.appendChild(toDiv);
+    }
+    return;
   }
 
+  const div = document.createElement('div');
+  div.className = 'daycard '+d.type+(isToday?' today':'');
+
   let cardStyle = '';
-  if(d.type!=='travel' && d.city){
+  if(d.city){
     const bc = cityColor(d.city);
     const bg = cityBg(d.city);
     if(bc) cardStyle = `border-left-color:${bc};background:${bg};`;
   }
   if(cardStyle) div.setAttribute('style', cardStyle);
 
-  const badge = (d.type!=='travel' && d.city)
+  const badge = d.city
     ? `<span class="trbadge" style="background:${cityColor(d.city,45)};color:#fff;">${d.city} · ${typeLabel[d.type]}</span>`
     : `<span class="trbadge ${d.type}">${typeLabel[d.type]}</span>`;
 
-  div.innerHTML = `${routeBar}<div class="date">${d.date}${badge}${isToday?' <span class="pill accent" style="margin-left:6px;">HOY</span>':''}</div><div class="desc">${d.title}</div><div class="meta">${d.meta}</div>`;
+  div.innerHTML = `<div class="date">${d.date}${badge}${hoyPill}</div><div class="desc">${d.title}</div><div class="meta">${d.meta}</div>`;
   if(isToday){ div.id = 'todayDayCard'; }
   dayList.appendChild(div);
 });
