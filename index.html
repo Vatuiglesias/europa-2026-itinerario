@@ -371,35 +371,49 @@ const cities = [
   {name:"Madrid", dates:"15–17 ago", flag:"🇪🇸"},
 ];
 
+// One distinct color per destination (hues spread across the wheel, avoiding red which is reserved for travel days)
+const cityColors = {
+  "París": 40, "Bruselas": 65, "Ámsterdam": 91, "Berlín": 116, "Praga": 142,
+  "Viena": 167, "Cracovia": 193, "Budapest": 218, "Dubrovnik": 244,
+  "Split": 269, "Madrid": 295, "Barcelona (escala)": 320,
+};
+function cityColor(name, l=42){ const h = cityColors[name]; return h==null ? null : `hsl(${h} 60% ${l}%)`; }
+function cityBg(name){ const h = cityColors[name]; return h==null ? null : `hsl(${h} 70% 95%)`; }
+function cityDot(name){
+  const c = cityColor(name, 45);
+  if(!c) return '';
+  return `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c};margin-right:5px;vertical-align:middle;"></span>`;
+}
+
 const days = [
   {date:"Mar 21 jul", iso:["2026-07-21"], type:"travel", title:"✈ Buenos Aires → Bogotá → Madrid", meta:"AV154 07:00–11:30 · AV26 15:10 (llega 22 jul 07:40)"},
-  {date:"Mié 22 jul", iso:["2026-07-22"], type:"travel", title:"✈ Madrid → París", meta:"IB0585 09:45–11:55 · Llegada a Airbnb 44 Rue Laffitte, check-in 15h"},
-  {date:"Jue 23 jul", iso:["2026-07-23"], type:"stay", title:"🏠 París — día libre", meta:"Airbnb 44 Rue Laffitte, 75009"},
-  {date:"Vie 24 jul", iso:["2026-07-24"], type:"stay", title:"🏠 París — día libre", meta:"Airbnb 44 Rue Laffitte, 75009"},
-  {date:"Sáb 25 jul", iso:["2026-07-25"], type:"travel", title:"🚆 París → Bruselas", meta:"Eurostar 9481, 19:25–20:47 (con cambio a tren local hasta Bruselas-Central) · Check-in Rue d'Argent 16, 16h"},
-  {date:"Dom 26 jul", iso:["2026-07-26"], type:"stay", title:"🏠 Bruselas — día libre", meta:"Airbnb Rue d'Argent 16 · centro de Bruselas (Grand-Place, Manneken Pis, Saint-Géry)"},
-  {date:"Lun 27 jul", iso:["2026-07-27"], type:"excursion", title:"🚆 Excursión a Brujas y Gante", meta:"Día completo en tren desde Bruselas (ida y vuelta), se pueden ver ambas ciudades en el mismo día saliendo temprano"},
-  {date:"Mar 28 jul", iso:["2026-07-28"], type:"travel", title:"🚆 Bruselas → Ámsterdam", meta:"Eurocity Direct 9543, 11:49–14:09 (directo, parada de 6 min en Schiphol) · Check-in Amaliastraat 20, 15h"},
-  {date:"Mié 29 jul", iso:["2026-07-29"], type:"stay", title:"🏠 Ámsterdam — día libre", meta:"Airbnb Amaliastraat 20"},
-  {date:"Jue 30 jul", iso:["2026-07-30"], type:"stay", title:"🏠 Ámsterdam — día libre", meta:"Airbnb Amaliastraat 20"},
-  {date:"Vie 31 jul", iso:["2026-07-31"], type:"travel", title:"🚆 Ámsterdam → Berlín", meta:"~06:00–12:01, directo (asiento fijo todo el trayecto) · Check-in Hotel AMANO, Auguststr. 43, 15h"},
-  {date:"Sáb 1 ago", iso:["2026-08-01"], type:"stay", title:"🏠 Berlín — día libre", meta:"Hotel AMANO, Auguststr. 43"},
-  {date:"Dom 2 ago", iso:["2026-08-02"], type:"stay", title:"🏠 Berlín — día libre", meta:"Hotel AMANO, Auguststr. 43"},
-  {date:"Lun 3 ago", iso:["2026-08-03"], type:"travel", title:"🚆 Berlín → Praga", meta:"RegioJet 385, 17:28–21:25, directo (pasa por Dresde, sin bajarse) · Check-in Ve Smečkách 28"},
-  {date:"Mar 4 ago", iso:["2026-08-04"], type:"stay", title:"🏠 Praga — día libre", meta:"Airbnb Ve Smečkách 28"},
-  {date:"Mié 5 ago", iso:["2026-08-05"], type:"travel", title:"🚆 Praga → Viena", meta:"RegioJet 251, 10:36–14:49, directo · Check-in Gottfried-Keller-Gasse 3"},
-  {date:"Jue 6 ago", iso:["2026-08-06"], type:"stay", title:"🏠 Viena — día libre", meta:"Airbnb Gottfried-Keller-Gasse 3"},
-  {date:"Vie 7 ago", iso:["2026-08-07"], type:"travel", title:"🚆 Viena → Cracovia", meta:"EC 206, 08:10–13:31, directo (varias paradas en el camino, mismo tren) · Check-in Świętego Jana 13"},
-  {date:"Sáb 8 ago", iso:["2026-08-08"], type:"stay", title:"🏠 Cracovia — día libre", meta:"Airbnb Świętego Jana 13"},
-  {date:"Dom 9 ago", iso:["2026-08-09"], type:"travel", title:"✈ Cracovia → Budapest", meta:"Ryanair FR9751, 14:35–15:45 · Check-in Akácfa utca 50"},
-  {date:"Lun 10 ago", iso:["2026-08-10"], type:"stay", title:"🏠 Budapest — día libre", meta:"Airbnb Akácfa utca 50"},
-  {date:"Mar 11 ago", iso:["2026-08-11"], type:"travel", title:"✈ Budapest → Dubrovnik", meta:"Ryanair FR2488, 07:00–08:15 · Check-in Ulica kneza Hrvaša 13"},
-  {date:"Mié 12 ago", iso:["2026-08-12"], type:"stay", title:"🏠 Dubrovnik — día libre", meta:"Airbnb Ulica kneza Hrvaša 13"},
-  {date:"Jue 13 ago", iso:["2026-08-13"], type:"travel", title:"🚢 Dubrovnik → Split (ferry)", meta:"TP Line, 08:00–13:25 (vía Korčula, Hvar, Milna) · Check-in Kamenita ulica 1"},
-  {date:"Vie 14 ago", iso:["2026-08-14"], type:"excursion", title:"⛴ Excursión a Hvar", meta:"Día completo en catamarán desde Split (menos de 1h de viaje, hasta 17 salidas diarias en verano) · Fortaleza Španjola e Islas Pakleni"},
-  {date:"Sáb 15 ago", iso:["2026-08-15"], type:"travel", title:"✈🚆 Split → Barcelona → Madrid", meta:"Vueling VY2479 08:30–10:45 · iryo 06320 12:14–15:16, directo · Check-in Calle de Ayala 34"},
-  {date:"Dom 16 ago", iso:["2026-08-16"], type:"stay", title:"🏠 Madrid — día libre", meta:"Airbnb Calle de Ayala 34"},
-  {date:"Lun 17 ago", iso:["2026-08-17"], type:"travel", title:"✈ Madrid → Bogotá → Buenos Aires", meta:"AV183 13:10–16:35 · AV155 21:15 (llega 18 ago 05:40)"},
+  {date:"Mié 22 jul", iso:["2026-07-22"], type:"travel", toCity:"París", title:"✈ Madrid → París", meta:"IB0585 09:45–11:55 · Llegada a Airbnb 44 Rue Laffitte, check-in 15h"},
+  {date:"Jue 23 jul", iso:["2026-07-23"], type:"stay", city:"París", title:"🏠 París — día libre", meta:"Airbnb 44 Rue Laffitte, 75009"},
+  {date:"Vie 24 jul", iso:["2026-07-24"], type:"stay", city:"París", title:"🏠 París — día libre", meta:"Airbnb 44 Rue Laffitte, 75009"},
+  {date:"Sáb 25 jul", iso:["2026-07-25"], type:"travel", fromCity:"París", toCity:"Bruselas", title:"🚆 París → Bruselas", meta:"Eurostar 9481, 19:25–20:47 (con cambio a tren local hasta Bruselas-Central) · Check-in Rue d'Argent 16, 16h"},
+  {date:"Dom 26 jul", iso:["2026-07-26"], type:"stay", city:"Bruselas", title:"🏠 Bruselas — día libre", meta:"Airbnb Rue d'Argent 16 · centro de Bruselas (Grand-Place, Manneken Pis, Saint-Géry)"},
+  {date:"Lun 27 jul", iso:["2026-07-27"], type:"excursion", city:"Bruselas", title:"🚆 Excursión a Brujas y Gante", meta:"Día completo en tren desde Bruselas (ida y vuelta), se pueden ver ambas ciudades en el mismo día saliendo temprano"},
+  {date:"Mar 28 jul", iso:["2026-07-28"], type:"travel", fromCity:"Bruselas", toCity:"Ámsterdam", title:"🚆 Bruselas → Ámsterdam", meta:"Eurocity Direct 9543, 11:49–14:09 (directo, parada de 6 min en Schiphol) · Check-in Amaliastraat 20, 15h"},
+  {date:"Mié 29 jul", iso:["2026-07-29"], type:"stay", city:"Ámsterdam", title:"🏠 Ámsterdam — día libre", meta:"Airbnb Amaliastraat 20"},
+  {date:"Jue 30 jul", iso:["2026-07-30"], type:"stay", city:"Ámsterdam", title:"🏠 Ámsterdam — día libre", meta:"Airbnb Amaliastraat 20"},
+  {date:"Vie 31 jul", iso:["2026-07-31"], type:"travel", fromCity:"Ámsterdam", toCity:"Berlín", title:"🚆 Ámsterdam → Berlín", meta:"~06:00–12:01, directo (asiento fijo todo el trayecto) · Check-in Hotel AMANO, Auguststr. 43, 15h"},
+  {date:"Sáb 1 ago", iso:["2026-08-01"], type:"stay", city:"Berlín", title:"🏠 Berlín — día libre", meta:"Hotel AMANO, Auguststr. 43"},
+  {date:"Dom 2 ago", iso:["2026-08-02"], type:"stay", city:"Berlín", title:"🏠 Berlín — día libre", meta:"Hotel AMANO, Auguststr. 43"},
+  {date:"Lun 3 ago", iso:["2026-08-03"], type:"travel", fromCity:"Berlín", toCity:"Praga", title:"🚆 Berlín → Praga", meta:"RegioJet 385, 17:28–21:25, directo (pasa por Dresde, sin bajarse) · Check-in Ve Smečkách 28"},
+  {date:"Mar 4 ago", iso:["2026-08-04"], type:"stay", city:"Praga", title:"🏠 Praga — día libre", meta:"Airbnb Ve Smečkách 28"},
+  {date:"Mié 5 ago", iso:["2026-08-05"], type:"travel", fromCity:"Praga", toCity:"Viena", title:"🚆 Praga → Viena", meta:"RegioJet 251, 10:36–14:49, directo · Check-in Gottfried-Keller-Gasse 3"},
+  {date:"Jue 6 ago", iso:["2026-08-06"], type:"stay", city:"Viena", title:"🏠 Viena — día libre", meta:"Airbnb Gottfried-Keller-Gasse 3"},
+  {date:"Vie 7 ago", iso:["2026-08-07"], type:"travel", fromCity:"Viena", toCity:"Cracovia", title:"🚆 Viena → Cracovia", meta:"EC 206, 08:10–13:31, directo (varias paradas en el camino, mismo tren) · Check-in Świętego Jana 13"},
+  {date:"Sáb 8 ago", iso:["2026-08-08"], type:"stay", city:"Cracovia", title:"🏠 Cracovia — día libre", meta:"Airbnb Świętego Jana 13"},
+  {date:"Dom 9 ago", iso:["2026-08-09"], type:"travel", fromCity:"Cracovia", toCity:"Budapest", title:"✈ Cracovia → Budapest", meta:"Ryanair FR9751, 14:35–15:45 · Check-in Akácfa utca 50"},
+  {date:"Lun 10 ago", iso:["2026-08-10"], type:"stay", city:"Budapest", title:"🏠 Budapest — día libre", meta:"Airbnb Akácfa utca 50"},
+  {date:"Mar 11 ago", iso:["2026-08-11"], type:"travel", fromCity:"Budapest", toCity:"Dubrovnik", title:"✈ Budapest → Dubrovnik", meta:"Ryanair FR2488, 07:00–08:15 · Check-in Ulica kneza Hrvaša 13"},
+  {date:"Mié 12 ago", iso:["2026-08-12"], type:"stay", city:"Dubrovnik", title:"🏠 Dubrovnik — día libre", meta:"Airbnb Ulica kneza Hrvaša 13"},
+  {date:"Jue 13 ago", iso:["2026-08-13"], type:"travel", fromCity:"Dubrovnik", toCity:"Split", title:"🚢 Dubrovnik → Split (ferry)", meta:"TP Line, 08:00–13:25 (vía Korčula, Hvar, Milna) · Check-in Kamenita ulica 1"},
+  {date:"Vie 14 ago", iso:["2026-08-14"], type:"excursion", city:"Split", title:"⛴ Excursión a Hvar", meta:"Día completo en catamarán desde Split (menos de 1h de viaje, hasta 17 salidas diarias en verano) · Fortaleza Španjola e Islas Pakleni"},
+  {date:"Sáb 15 ago", iso:["2026-08-15"], type:"travel", fromCity:"Split", toCity:"Madrid", title:"✈🚆 Split → Barcelona → Madrid", meta:"Vueling VY2479 08:30–10:45 · iryo 06320 12:14–15:16, directo · Check-in Calle de Ayala 34"},
+  {date:"Dom 16 ago", iso:["2026-08-16"], type:"stay", city:"Madrid", title:"🏠 Madrid — día libre", meta:"Airbnb Calle de Ayala 34"},
+  {date:"Lun 17 ago", iso:["2026-08-17"], type:"travel", fromCity:"Madrid", title:"✈ Madrid → Bogotá → Buenos Aires", meta:"AV183 13:10–16:35 · AV155 21:15 (llega 18 ago 05:40)"},
   {date:"Mar 18 ago", iso:["2026-08-18"], type:"travel", title:"✈ Llegada a Buenos Aires", meta:"AV155 llega a Aeroparque 05:40 — fin del viaje"},
 ];
 
@@ -581,8 +595,8 @@ function renderToday(){
     if(!entry) return '';
     const kindPill = entry.type==='travel'
       ? '<span class="trbadge travel" style="margin-left:0;">Día de traslado</span>'
-      : entry.type==='excursion'
-      ? '<span class="trbadge excursion" style="margin-left:0;">Día de excursión</span>'
+      : entry.city
+      ? `<span class="trbadge" style="margin-left:0;background:${cityColor(entry.city,45)};color:#fff;">${entry.city} · ${entry.type==='excursion'?'Excursión':'Estadía'}</span>`
       : '<span class="trbadge stay" style="margin-left:0;">Día de estadía</span>';
     return `<div class="${big?'':'muted'}" style="margin-top:${big?'0':'12px'};">
       <div style="font-size:.72rem;text-transform:uppercase;letter-spacing:.6px;color:var(--sub);font-weight:700;margin-bottom:4px;">${label}</div>
@@ -608,6 +622,10 @@ const routeWrap = document.getElementById('routeChips');
 cities.forEach(c=>{
   const span = document.createElement('span');
   span.textContent = `${c.flag} ${c.name} (${c.dates})`;
+  span.style.background = cityBg(c.name);
+  span.style.color = cityColor(c.name, 32);
+  span.style.fontWeight = '700';
+  span.style.border = `1px solid ${cityColor(c.name, 70)}`;
   routeWrap.appendChild(span);
 });
 
@@ -619,7 +637,31 @@ days.forEach(d=>{
   const div = document.createElement('div');
   const isToday = d.iso.includes(todayStr);
   div.className = 'daycard '+d.type+(isToday?' today':'');
-  div.innerHTML = `<div class="date">${d.date}<span class="trbadge ${d.type}">${typeLabel[d.type]}</span>${isToday?' <span class="pill accent" style="margin-left:6px;">HOY</span>':''}</div><div class="desc">${d.title}</div><div class="meta">${d.meta}</div>`;
+
+  let routeBar = '';
+  if(d.type==='travel' && (d.fromCity || d.toCity)){
+    const fromLabel = d.fromCity ? `${cityDot(d.fromCity)}${d.fromCity}` : '';
+    const toLabel = d.toCity ? `${cityDot(d.toCity)}${d.toCity}` : '';
+    routeBar = `<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;font-size:.78rem;font-weight:700;">
+      ${fromLabel ? `<span>${fromLabel}</span>` : ''}
+      <span class="trbadge travel" style="margin-left:0;">→ TRASLADO →</span>
+      ${toLabel ? `<span>${toLabel}</span>` : ''}
+    </div>`;
+  }
+
+  let cardStyle = '';
+  if(d.type!=='travel' && d.city){
+    const bc = cityColor(d.city);
+    const bg = cityBg(d.city);
+    if(bc) cardStyle = `border-left-color:${bc};background:${bg};`;
+  }
+  if(cardStyle) div.setAttribute('style', cardStyle);
+
+  const badge = (d.type!=='travel' && d.city)
+    ? `<span class="trbadge" style="background:${cityColor(d.city,45)};color:#fff;">${d.city} · ${typeLabel[d.type]}</span>`
+    : `<span class="trbadge ${d.type}">${typeLabel[d.type]}</span>`;
+
+  div.innerHTML = `${routeBar}<div class="date">${d.date}${badge}${isToday?' <span class="pill accent" style="margin-left:6px;">HOY</span>':''}</div><div class="desc">${d.title}</div><div class="meta">${d.meta}</div>`;
   if(isToday){ div.id = 'todayDayCard'; }
   dayList.appendChild(div);
 });
@@ -653,6 +695,8 @@ function renderCities(filter=''){
     if(f && !text.includes(f)) return;
     const acc = document.createElement('div');
     acc.className = 'city-accordion';
+    const bc = cityColor(c.city);
+    if(bc) acc.style.borderLeft = `6px solid ${bc}`;
     acc.innerHTML = `
       <div class="city-head">
         <h3>${c.flag} ${c.city}</h3>
